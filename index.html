@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather Dashboard</title>
+  
+  <!-- Premium Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+  
+  <!-- React & Babel CDNs (Only used when served via HTTP) -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    /* Sleek Theme Variables matching weather-dashboard.jsx */
+    :root {
+      --font-sans: 'Inter', sans-serif;
+      --color-background-primary: #0b0f19;
+      --color-background-secondary: #111827;
+      --color-background-info: #2563eb;
+      --color-text-info: #ffffff;
+      --color-background-danger: #2d1616;
+      --color-border-danger: #ef4444;
+      --color-text-danger: #fca5a5;
+      --color-text-primary: #f3f4f6;
+      --color-text-secondary: #9ca3af;
+      --color-border-secondary: #374151;
+      --color-border-tertiary: #1f2937;
+      --border-radius-md: 8px;
+      --border-radius-lg: 16px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--color-background-primary);
+      color: var(--color-text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Container for Instructions / Loading state */
+    .wrapper {
+      max-width: 550px;
+      width: 90%;
+      background: var(--color-background-secondary);
+      border: 1px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-lg);
+      padding: 2.5rem;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 0;
+      margin-bottom: 1rem;
+    }
+
+    p {
+      color: var(--color-text-secondary);
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    .code-block {
+      background-color: #030712;
+      border: 1px solid var(--color-border-tertiary);
+      padding: 1rem;
+      border-radius: var(--border-radius-md);
+      font-family: monospace;
+      font-size: 14px;
+      color: #38bdf8;
+      text-align: left;
+      margin: 1.5rem 0;
+      position: relative;
+      user-select: all;
+    }
+
+    .code-block::after {
+      content: 'Click to select';
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      font-size: 10px;
+      color: var(--color-text-secondary);
+      font-family: var(--font-sans);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--color-background-info);
+      color: var(--color-text-info);
+      text-decoration: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--border-radius-md);
+      font-weight: 500;
+      font-size: 14px;
+      transition: background-color 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background-color: #1d4ed8;
+    }
+
+    /* Spinner */
+    .spinner {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--color-border-secondary);
+      border-top: 3px solid var(--color-background-info);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 1rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Dashboard view style */
+    #root-container {
+      width: 100%;
+      max-width: 800px;
+      display: none;
+      padding: 2rem 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Instructions Screen for file:// protocol -->
+  <div id="file-instructions" class="wrapper" style="display: none;">
+    <i class="ti ti-server" style="font-size: 48px; color: var(--color-background-info); margin-bottom: 1rem; display: inline-block;"></i>
+    <h1>Local Server Required</h1>
+    <p>
+      Browsers block JavaScript <code>fetch()</code> requests when opening HTML files directly from the filesystem (using <code>file://</code>) due to security policies.
+    </p>
+    <p>
+      To run this weather dashboard, please start a local HTTP server in this directory. You can easily do this using Python:
+    </p>
+    <div class="code-block">python3 -m http.server 8080</div>
+    <p>After running the command, click the button below to open the dashboard:</p>
+    <a href="http://localhost:8080" class="btn">
+      <i class="ti ti-external-link"></i> Open localhost:8080
+    </a>
+  </div>
+
+  <!-- Loading State when HTTP is used -->
+  <div id="loading-state" class="wrapper">
+    <div class="spinner"></div>
+    <h1>Loading Dashboard</h1>
+    <p>Fetching and compiling <code>weather-dashboard.jsx</code>...</p>
+  </div>
+
+  <!-- Main React Target -->
+  <div id="root-container">
+    <div id="root"></div>
+  </div>
+
+  <script>
+    // 1. Detect if running locally via file://
+    if (window.location.protocol === 'file:') {
+      document.getElementById('loading-state').style.display = 'none';
+      document.getElementById('file-instructions').style.display = 'block';
+    } else {
+      // 2. Running via http://, let's load and run the JSX component
+      loadAndRenderComponent();
+    }
+
+    function loadAndRenderComponent() {
+      fetch('./weather-dashboard.jsx')
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          return response.text();
+        })
+        .then(code => {
+          // Clean the ES6 module imports/exports for Babel Standalone
+          let processedCode = code
+            .replace(/import\s+React,\s*\{\s*useState\s*\}\s+from\s+['"]react['"];?/g, 'const { useState } = React;')
+            .replace(/export\s+default\s+/g, '');
+
+          // Compile JSX to JS using Babel
+          const compiledCode = Babel.transform(processedCode, { 
+            presets: [['react', { runtime: 'classic' }]] 
+          }).code;
+
+          // Execute code and get WeatherDashboard component
+          const renderDashboard = new Function('React', `
+            ${compiledCode}
+            return WeatherDashboard;
+          `);
+          
+          const WeatherDashboard = renderDashboard(React);
+
+          // Hide loading, show root container
+          document.getElementById('loading-state').style.display = 'none';
+          document.getElementById('root-container').style.display = 'block';
+
+          // Mount React
+          const root = ReactDOM.createRoot(document.getElementById('root'));
+          root.render(React.createElement(WeatherDashboard));
+        })
+        .catch(err => {
+          console.error('Failed to load React component:', err);
+          document.getElementById('loading-state').innerHTML = `
+            <i class="ti ti-alert-triangle" style="font-size: 48px; color: var(--color-border-danger); margin-bottom: 1rem; display: inline-block;"></i>
+            <h1 style="color: var(--color-text-danger);">Failed to Load Dashboard</h1>
+            <p>${err.message}</p>
+            <p style="font-size: 12px; color: var(--color-text-secondary);">Make sure <code>weather-dashboard.jsx</code> is in the same directory as this file.</p>
+          `;
+        });
+    }
+  </script>
+</body>
+</html>
